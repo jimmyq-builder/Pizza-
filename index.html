@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizza Palace — Seattle's Late-Night Pizza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C8241A;
+    --red-dark: #8B0000;
+    --cream: #FDF6E3;
+    --warm-white: #FFFBF2;
+    --charcoal: #1A1210;
+    --orange: #E8631A;
+    --gold: #D4A017;
+    --text-muted: #6B5A4E;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--charcoal);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(26,18,16,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(200,36,26,0.2);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 900; letter-spacing: 0.02em;
+    color: var(--cream);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--red); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none; font-size: 0.82rem; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(253,246,227,0.7);
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--orange); }
+  .nav-cta {
+    background: var(--red); color: var(--cream) !important;
+    padding: 0.6rem 1.4rem; border-radius: 2px;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--orange) !important; color: var(--cream) !important; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 3rem 4rem;
+    position: relative; overflow: hidden;
+    background: radial-gradient(ellipse at 70% 40%, rgba(200,36,26,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(232,99,26,0.1) 0%, transparent 50%),
+                var(--charcoal);
+  }
+
+  /* animated grain overlay */
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4; pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--orange); margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-tag::before {
+    content: ''; display: block;
+    width: 2rem; height: 1px; background: var(--orange);
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 900; line-height: 0.95;
+    max-width: 11ch;
+    opacity: 0; animation: fadeUp 0.9s 0.35s forwards;
+  }
+  .hero h1 em {
+    font-style: italic; color: var(--red);
+    display: block;
+  }
+
+  .hero-sub {
+    margin-top: 2rem;
+    font-size: 1.05rem; font-weight: 300; line-height: 1.7;
+    max-width: 38ch; color: rgba(253,246,227,0.7);
+    opacity: 0; animation: fadeUp 0.9s 0.5s forwards;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    margin-top: 2.5rem;
+    opacity: 0; animation: fadeUp 0.9s 0.65s forwards;
+  }
+  .btn-primary {
+    display: inline-block; text-decoration: none;
+    background: var(--red); color: var(--cream);
+    padding: 1rem 2.2rem; font-size: 0.85rem;
+    font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    border-radius: 2px; transition: background 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { background: var(--orange); transform: translateY(-1px); }
+  .btn-ghost {
+    display: inline-block; text-decoration: none;
+    border: 1px solid rgba(253,246,227,0.35); color: var(--cream);
+    padding: 1rem 2.2rem; font-size: 0.85rem;
+    font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    border-radius: 2px; transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+  /* floating badge */
+  .hero-badge {
+    position: absolute; right: 6%; top: 38%;
+    width: 160px; height: 160px;
+    background: var(--red);
+    border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    animation: spin-slow 20s linear infinite, fadeIn 1s 1s forwards;
+    opacity: 0;
+  }
+  .hero-badge .big { font-family: 'Playfair Display', serif; font-size: 2.6rem; font-weight: 900; line-height: 1; }
+  .hero-badge .small { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; margin-top: 0.3rem; opacity: 0.85; }
+  .hero-badge .stars { color: var(--gold); font-size: 0.75rem; margin-top: 0.2rem; }
+
+  .hero-info {
+    position: absolute; bottom: 3rem; left: 3rem;
+    display: flex; gap: 2.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .hero-info-item { display: flex; flex-direction: column; gap: 0.2rem; }
+  .hero-info-item .label { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); }
+  .hero-info-item .value { font-size: 0.9rem; font-weight: 500; color: var(--cream); }
+
+  /* ── STRIP ── */
+  .strip {
+    background: var(--red);
+    padding: 1rem 3rem;
+    overflow: hidden;
+  }
+  .strip-inner {
+    display: flex; gap: 3rem;
+    white-space: nowrap;
+    animation: marquee 20s linear infinite;
+  }
+  .strip span {
+    font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .strip span::before { content: '◆  '; }
+
+  /* ── ABOUT ── */
+  .about {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: 70vh;
+  }
+  .about-text {
+    padding: 6rem 4rem;
+    background: var(--warm-white);
+    color: var(--charcoal);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .section-label {
+    font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--red); margin-bottom: 1rem; font-weight: 600;
+  }
+  .about-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700; line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+  .about-text p {
+    font-size: 1rem; line-height: 1.8; color: #4A3728;
+    max-width: 44ch; margin-bottom: 1rem;
+  }
+  .about-stats {
+    display: flex; gap: 2.5rem; margin-top: 2rem;
+    padding-top: 2rem; border-top: 1px solid rgba(0,0,0,0.1);
+  }
+  .stat .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 900; color: var(--red); line-height: 1;
+  }
+  .stat .desc { font-size: 0.75rem; color: #7A6050; margin-top: 0.25rem; letter-spacing: 0.05em; }
+
+  .about-image {
+    background: linear-gradient(135deg, #3D1A10 0%, #1A0A05 100%);
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-image-inner {
+    position: relative; z-index: 2;
+    text-align: center; padding: 3rem;
+  }
+  .pizza-art {
+    font-size: 12rem; line-height: 1;
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 20px 40px rgba(200,36,26,0.4));
+  }
+  .about-image::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(200,36,26,0.25) 0%, transparent 70%);
+  }
+  .hours-card {
+    margin-top: 1.5rem; background: rgba(253,246,227,0.08);
+    border: 1px solid rgba(253,246,227,0.15);
+    border-radius: 4px; padding: 1.2rem 1.6rem;
+    text-align: left;
+  }
+  .hours-card .htitle { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); margin-bottom: 0.8rem; }
+  .hours-card .hrow { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 0.25rem 0; border-bottom: 1px solid rgba(253,246,227,0.08); }
+  .hours-card .hrow:last-child { border-bottom: none; }
+
+  /* ── MENU ── */
+  .menu {
+    padding: 6rem 3rem;
+    background: var(--charcoal);
+  }
+  .menu-header {
+    text-align: center; margin-bottom: 4rem;
+  }
+  .menu-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900; margin-top: 0.5rem;
+  }
+  .menu-header p { color: rgba(253,246,227,0.5); margin-top: 0.8rem; font-size: 0.95rem; }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5px;
+    max-width: 1100px; margin: 0 auto;
+    background: rgba(253,246,227,0.06);
+  }
+  .menu-item {
+    background: var(--charcoal);
+    padding: 2rem;
+    transition: background 0.2s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .menu-item::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    height: 2px; width: 0; background: var(--red);
+    transition: width 0.3s;
+  }
+  .menu-item:hover::before { width: 100%; }
+  .menu-item:hover { background: rgba(200,36,26,0.06); }
+  .menu-item .emoji { font-size: 2rem; margin-bottom: 0.8rem; }
+  .menu-item h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 0.5rem; line-height: 1.3;
+  }
+  .menu-item p { font-size: 0.82rem; color: rgba(253,246,227,0.5); line-height: 1.6; }
+  .menu-item .tag {
+    display: inline-block; margin-top: 0.8rem;
+    font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--orange); padding: 0.2rem 0.6rem;
+    border: 1px solid rgba(232,99,26,0.3); border-radius: 2px;
+  }
+
+  /* ── REVIEWS ── */
+  .reviews {
+    background: var(--warm-white); color: var(--charcoal);
+    padding: 6rem 3rem;
+  }
+  .reviews-header { text-align: center; margin-bottom: 4rem; }
+  .reviews-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.5rem); font-weight: 900;
+    margin-top: 0.5rem;
+  }
+  .rating-big {
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .rating-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem; font-weight: 900; color: var(--red); line-height: 1;
+  }
+  .rating-detail .stars { color: var(--gold); font-size: 1.2rem; }
+  .rating-detail .count { font-size: 0.8rem; color: #7A6050; margin-top: 0.2rem; }
+
+  .reviews-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem; max-width: 1100px; margin: 3rem auto 0;
+  }
+  .review-card {
+    background: white; border-radius: 4px; padding: 1.8rem;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+    border-left: 3px solid var(--red);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .review-card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+  .review-stars { color: var(--gold); font-size: 0.85rem; margin-bottom: 0.8rem; }
+  .review-text { font-size: 0.92rem; line-height: 1.7; color: #3A2A1E; font-style: italic; }
+  .review-text::before { content: '"'; font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--red); line-height: 0; vertical-align: -0.4em; margin-right: 0.2rem; }
+  .review-author { margin-top: 1rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #7A6050; }
+
+  /* ── ORDER ── */
+  .order {
+    background: var(--red);
+    padding: 5rem 3rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .order::before {
+    content: '🍕';
+    position: absolute; right: -2rem; top: -2rem;
+    font-size: 18rem; opacity: 0.07;
+    transform: rotate(-20deg);
+  }
+  .order h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 900; margin-bottom: 0.8rem;
+  }
+  .order p { font-size: 1.1rem; opacity: 0.85; margin-bottom: 2.5rem; }
+  .order-buttons { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  .btn-white {
+    display: inline-block; text-decoration: none;
+    background: var(--cream); color: var(--red);
+    padding: 1rem 2.2rem; font-size: 0.85rem;
+    font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    border-radius: 2px; transition: background 0.2s, transform 0.15s;
+  }
+  .btn-white:hover { background: white; transform: translateY(-2px); }
+  .btn-outline-white {
+    display: inline-block; text-decoration: none;
+    border: 2px solid rgba(253,246,227,0.5); color: var(--cream);
+    padding: 1rem 2.2rem; font-size: 0.85rem;
+    font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    border-radius: 2px; transition: border-color 0.2s;
+  }
+  .btn-outline-white:hover { border-color: var(--cream); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #0D0806;
+    padding: 3rem;
+    display: grid; grid-template-columns: 2fr 1fr 1fr;
+    gap: 3rem;
+  }
+  .footer-brand .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 900; color: var(--cream);
+  }
+  .footer-brand .logo span { color: var(--red); }
+  .footer-brand p { font-size: 0.85rem; color: rgba(253,246,227,0.4); margin-top: 0.8rem; line-height: 1.7; max-width: 30ch; }
+  .footer-col h4 { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); margin-bottom: 1rem; }
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 0.5rem; }
+  .footer-col a { text-decoration: none; font-size: 0.88rem; color: rgba(253,246,227,0.5); transition: color 0.2s; }
+  .footer-col a:hover { color: var(--cream); }
+  .footer-bottom {
+    background: #0D0806;
+    padding: 1rem 3rem;
+    border-top: 1px solid rgba(253,246,227,0.05);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-bottom p { font-size: 0.75rem; color: rgba(253,246,227,0.25); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+  @keyframes spin-slow {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-16px); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    .hero-badge { display: none; }
+    .hero-info { left: 1.5rem; bottom: 2rem; gap: 1.5rem; }
+    .about { grid-template-columns: 1fr; }
+    .about-text { padding: 3.5rem 2rem; }
+    .about-image { min-height: 350px; }
+    .menu, .reviews, footer { padding: 4rem 1.5rem; }
+    footer { grid-template-columns: 1fr; gap: 2rem; }
+    .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; padding: 1rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Pizza <span>Palace</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#order" class="nav-cta">Order Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-tag">Seattle's Legendary Slice</p>
+  <h1>The <em>Palace</em> of Pizza</h1>
+  <p class="hero-sub">Deep dish, thin crust, stuffed — crafted fresh daily and delivered until 2&nbsp;AM in Seattle's South End.</p>
+  <div class="hero-actions">
+    <a href="#order" class="btn-primary">Order Pickup</a>
+    <a href="#menu" class="btn-ghost">View Menu</a>
+  </div>
+
+  <div class="hero-badge">
+    <span class="big">4.5</span>
+    <span class="stars">★★★★½</span>
+    <span class="small">1,000+ Reviews</span>
+  </div>
+
+  <div class="hero-info">
+    <div class="hero-info-item">
+      <span class="label">Location</span>
+      <span class="value">116 SW 148th St, Seattle</span>
+    </div>
+    <div class="hero-info-item">
+      <span class="label">Phone</span>
+      <span class="value">(206) 243-4500</span>
+    </div>
+    <div class="hero-info-item">
+      <span class="label">Open Until</span>
+      <span class="value">2:00 AM Daily</span>
+    </div>
+  </div>
+</section>
+
+<!-- STRIP -->
+<div class="strip">
+  <div class="strip-inner" aria-hidden="true">
+    <span>Deep Dish</span>
+    <span>Thin Crust</span>
+    <span>Stuffed Crust</span>
+    <span>Wings</span>
+    <span>Calzones</span>
+    <span>Late Night Delivery</span>
+    <span>Takeout Available</span>
+    <span>Kids' Menu</span>
+    <span>Vegetarian Options</span>
+    <span>Deep Dish</span>
+    <span>Thin Crust</span>
+    <span>Stuffed Crust</span>
+    <span>Wings</span>
+    <span>Calzones</span>
+    <span>Late Night Delivery</span>
+    <span>Takeout Available</span>
+    <span>Kids' Menu</span>
+    <span>Vegetarian Options</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-text">
+    <p class="section-label">Our Story</p>
+    <h2>More Than Just a Pizzeria</h2>
+    <p>For nearly a decade, Pizza Palace has been Seattle's go-to spot for handcrafted pizza done right. From classic pepperoni to our fan-favorite Tandoori Paneer, every pie tells a story.</p>
+    <p>Freshly renovated, warmly staffed, and open late — because your pizza cravings don't keep office hours.</p>
+    <div class="about-stats">
+      <div class="stat">
+        <div class="num">7+</div>
+        <div class="desc">Years Serving Seattle</div>
+      </div>
+      <div class="stat">
+        <div class="num">1K+</div>
+        <div class="desc">Happy Reviewers</div>
+      </div>
+      <div class="stat">
+        <div class="num">2AM</div>
+        <div class="desc">Late-Night Delivery</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-image">
+    <div class="about-image-inner">
+      <div class="pizza-art">🍕</div>
+      <div class="hours-card">
+        <div class="htitle">Hours</div>
+        <div class="hrow"><span>Mon – Thu</span><span>11:30 AM – 12 AM</span></div>
+        <div class="hrow"><span>Fri – Sat</span><span>11:30 AM – 2 AM</span></div>
+        <div class="hrow"><span>Sunday</span><span>11:30 AM – 12 AM</span></div>
+        <div class="hrow"><span>Takeout</span><span>12 PM – 1:30 AM</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu" id="menu">
+  <div class="menu-header">
+    <p class="section-label" style="color:var(--orange)">Highlights</p>
+    <h2>Menu Favorites</h2>
+    <p>Pies, classics, and a few things you won't find anywhere else in Seattle.</p>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-item">
+      <div class="emoji">🧄</div>
+      <h3>Garlic Cheese Bread</h3>
+      <p>Warm, golden, loaded with garlic butter and melted cheese. The perfect start.</p>
+      <span class="tag">Fan Favorite</span>
+    </div>
+    <div class="menu-item">
+      <div class="emoji">🍕</div>
+      <h3>Sausage, Mushroom & Olive</h3>
+      <p>A classic combination of seasoned sausage, earthy mushrooms, and briny olives.</p>
+      <span class="tag">Classic</span>
+    </div>
+    <div class="menu-item">
+      <div class="emoji">🧀</div>
+      <h3>Stuffed Crust Chicken Bacon Ranch</h3>
+      <p>Grilled chicken, crispy bacon, creamy ranch, all wrapped in a cheese-stuffed crust.</p>
+      <span class="tag">Best Seller</span>
+    </div>
+    <div class="menu-item">
+      <div class="emoji">🍍</div>
+      <h3>Canadian Bacon & Pineapple</h3>
+      <p>The beloved sweet-savory combo done right. We don't judge — we just deliver.</p>
+      <span class="tag">Polarizing Hit</span>
+    </div>
+    <div class="menu-item">
+      <div class="emoji">🌿</div>
+      <h3>Tandoori Paneer Pizza</h3>
+      <p>Spiced paneer, tandoori sauce, fresh herbs. A unique fusion pie you won't forget.</p>
+      <span class="tag">Unique · Vegetarian</span>
+    </div>
+    <div class="menu-item">
+      <div class="emoji">👑</div>
+      <h3>Supreme with Pineapple</h3>
+      <p>Everything on the Supreme, elevated with a sweet pineapple twist. All gone fast.</p>
+      <span class="tag">Limited</span>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews" id="reviews">
+  <div class="reviews-header">
+    <p class="section-label">What People Say</p>
+    <h2>Loved by Seattle</h2>
+    <div class="rating-big">
+      <div class="rating-num">4.5</div>
+      <div class="rating-detail">
+        <div class="stars">★★★★½</div>
+        <div class="count">Based on 1,043 Google Reviews</div>
+      </div>
+    </div>
+  </div>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">I have been getting an awesome calzone here for nearly 7 years and they are always fantastic. The staff are always friendly and their new renovation looks amazing.</p>
+      <p class="review-author">— Long-Time Regular</p>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">Friendly staff and modern looking space. The pizza is great and the aesthetics make it a pleasure being here! Will look forward to coming back!</p>
+      <p class="review-author">— Verified Guest</p>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">Delicious pizza including unique options like Indian and tandoori pizza. Reasonable prices, quick service, and convenient late-night hours. Highly recommend!</p>
+      <p class="review-author">— Google Reviewer</p>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER CTA -->
+<section class="order" id="order">
+  <h2>Ready to Order?</h2>
+  <p>Pickup, dine-in, or delivery — we're open until 2&nbsp;AM so you're never left hungry.</p>
+  <div class="order-buttons">
+    <a href="tel:2062434500" class="btn-white">📞 Call to Order</a>
+    <a href="http://www.apizzapalace.com/" target="_blank" class="btn-outline-white">Order Online</a>
+    <a href="https://maps.google.com/?q=116+SW+148th+St,+Seattle,+WA+98166" target="_blank" class="btn-outline-white">Get Directions</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div class="logo">Pizza <span>Palace</span></div>
+    <p>Seattle's late-night pizza destination. Deep dish, thin crust, and everything in between — crafted with love since day one.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Visit Us</h4>
+    <ul>
+      <li><a href="#">116 SW 148th St D190</a></li>
+      <li><a href="#">Seattle, WA 98166</a></li>
+      <li><a href="tel:2062434500">(206) 243-4500</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Quick Links</h4>
+    <ul>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="http://www.apizzapalace.com/" target="_blank">Order Online</a></li>
+      <li><a href="https://maps.google.com/?q=116+SW+148th+St,+Seattle,+WA+98166" target="_blank">Directions</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <p>© 2026 Pizza Palace. All rights reserved.</p>
+  <p>116 SW 148th St D190, Seattle, WA 98166</p>
+</div>
+
+</body>
+</html>
